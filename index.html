@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMT-LƯƠNG · Lương Nhà Giáo</title>
+<meta name="claude:search" content="Máy tính lương giáo viên công lập Việt Nam: chọn cấp học, hạng, bậc, phụ cấp ưu đãi nghề, thâm niên, bảo hiểm và thuế để ra số thực nhận kèm công thức từng dòng. Có giải mã số tiền đã nhận, so sánh kịch bản và dự báo thu nhập nhiều năm. Giao diện xanh lam đậm, vàng nhấn, dạng biểu mẫu bên trái và bảng kết quả bên phải. Còn gọi là bảng tính lương nhà giáo, salary calculator.">
+
+<meta name="description" content="Tính lương nhà giáo công lập 2026: hệ số, ưu đãi nghề theo NĐ 182/2026, thâm niên, bảo hiểm, thuế TNCN 5 bậc. Dữ liệu ở trên thiết bị của bạn.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c5c'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%23f6c453' font-family='Arial' font-weight='700'%3E₫%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">₫</span>
+    <div>
+      <strong>TMT-LƯƠNG · Lương Nhà Giáo</strong>
+      <small>Trần Minh Thuận — SHARE + LEARN</small>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge">🔒 Dữ liệu ở thiết bị của bạn</span>
+    <span class="badge">Không tài khoản, không gửi dữ liệu lương</span>
+    <span class="badge muted" id="verBadge">Chính sách đối chiếu 12/12/2026</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Chức năng">
+    <button role="tab" id="tab-calc" aria-controls="panel-calc" aria-selected="true">Tính lương</button>
+    <button role="tab" id="tab-decode" aria-controls="panel-decode" aria-selected="false" tabindex="-1">Giải mã tiền lương</button>
+    <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">So sánh kịch bản</button>
+    <button role="tab" id="tab-forecast" aria-controls="panel-forecast" aria-selected="false" tabindex="-1">Dự báo thu nhập</button>
+    <button role="tab" id="tab-library" aria-controls="panel-library" aria-selected="false" tabindex="-1">Văn bản &amp; nguồn</button>
+  </nav>
+</header>
+
+<noscript><p class="warn">Trang cần bật JavaScript để tính toán.</p></noscript>
+
+<main id="main">
+<!-- ============ TÍNH LƯƠNG ============ -->
+<section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" class="calc-grid">
+  <form id="form" class="form" autocomplete="off">
+    <fieldset>
+      <legend>1. Thông tin lương</legend>
+      <div class="row">
+        <label>Tháng tính lương <input type="month" name="month" min="2026-01" max="2027-12" required></label>
+        <label>Chế độ chính sách
+          <select name="policyMode">
+            <option value="auto">Tự động · chính sách 2026</option>
+            <option value="manual">Nhập thông số thủ công</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" id="policyInfo"></p>
+      <div class="row" data-show="policyMode=manual">
+        <label>Lương cơ sở (đ/tháng) <input type="number" name="manual.lcs" min="0" step="1000" inputmode="numeric"></label>
+        <label>Mức tham chiếu BHXH/BHYT (đ) <input type="number" name="manual.thamChieu" min="0" step="1000" inputmode="numeric"></label>
+        <label>Lương tối thiểu vùng (đ) <input type="number" name="manual.lttv" min="0" step="1000" inputmode="numeric"></label>
+        <label>Giảm trừ bản thân (đ) <input type="number" name="manual.gtBanThan" min="0" step="100000" inputmode="numeric"></label>
+        <label>Giảm trừ mỗi người phụ thuộc (đ) <input type="number" name="manual.gtNPT" min="0" step="100000" inputmode="numeric"></label>
+        <label>BHXH người lao động (%) <input type="number" name="manual.bhxh" min="0" max="20" step="0.1"></label>
+        <label>BHYT người lao động (%) <input type="number" name="manual.bhyt" min="0" max="10" step="0.1"></label>
+        <label>BHTN người lao động (%) <input type="number" name="manual.bhtn" min="0" max="5" step="0.1"></label>
+      </div>
+      <div class="row">
+        <label>Cấp học <select name="capHoc" id="capHoc"></select></label>
+        <label>Cách chọn hệ số
+          <select name="heSoMode">
+            <option value="rank">Theo hạng · chưa chuyển xếp vị trí việc làm</option>
+            <option value="scale">Theo bảng lương ghi trên quyết định</option>
+            <option value="direct">Nhập hệ số trực tiếp</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" data-hide="heSoMode=direct">
+        <label data-show="heSoMode=scale">Bảng lương
+          <select name="scale"><option value="A0">A0</option><option value="A1">A1</option><option value="A2.2">A2.2</option><option value="A2.1">A2.1</option></select>
+        </label>
+        <label data-show="heSoMode=rank">Hạng đã được bổ nhiệm
+          <select name="hang"><option value="III">Hạng III</option><option value="II">Hạng II</option><option value="I">Hạng I</option></select>
+        </label>
+        <label>Bậc lương <select name="bac" id="bac"></select></label>
+      </div>
+      <div class="row" data-show="heSoMode=direct">
+        <label>Hệ số lương <input type="number" name="heSoDirect" min="0" max="15" step="0.01" inputmode="decimal"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Phụ cấp</legend>
+      <div class="row">
+        <label>Cách xác định ưu đãi
+          <select name="uuDaiMode">
+            <option value="group">Theo nhóm đã chọn</option>
+            <option value="manual">Nhập tỷ lệ theo quyết định</option>
+          </select>
+        </label>
+        <label data-show="uuDaiMode=group" class="wide">Loại hình / điều kiện địa bàn <select name="context" id="context"></select></label>
+        <label data-show="uuDaiMode=manual">Ưu đãi nghề (%) <input type="number" name="uuDaiPct" min="0" max="100" step="1"></label>
+      </div>
+      <div class="row">
+        <label>Thâm niên nhà giáo (%) <input type="number" name="thamNienPct" min="0" max="60" step="1" aria-describedby="tnHint"></label>
+        <label>Thâm niên vượt khung (%) <input type="number" name="tnvkPct" min="0" max="40" step="1" aria-describedby="tnvkHint"></label>
+      </div>
+      <p class="hint" id="tnHint">Thâm niên: 0 hoặc từ 5%, không tính thời gian tập sự. <span id="tnvkHint">Vượt khung: chỉ khi đã ở bậc cuối, 0 hoặc từ 5%.</span></p>
+      <details class="mini">
+        <summary>Quy đổi thâm niên từ số tháng</summary>
+        <div class="row">
+          <label>Số tháng đã xác nhận <input type="number" name="thamNienMonths" min="0" step="1"></label>
+          <button type="button" class="btn ghost" id="applyTn">Áp dụng tỷ lệ</button>
+        </div>
+        <p class="hint">Đủ 60 tháng hưởng 5%; mỗi đủ 12 tháng tiếp theo thêm 1%. <output id="tnPreview"></output></p>
+      </details>
+      <div class="row">
+        <label>Phụ cấp chức vụ <select name="pccvKey" id="pccvKey"></select></label>
+        <label data-show="pccvKey=custom">Hệ số chức vụ <input type="number" name="pccvCustom" min="0" max="2" step="0.05"></label>
+      </div>
+      <p class="hint" id="ctxHint"></p>
+      <p class="hint">Gợi ý tổ trưởng/tổ phó theo TT 33/2005; hiệu trưởng, phó hiệu trưởng và chức vụ khác: chọn “Nhập hệ số”.</p>
+      <div class="row">
+        <label>Hệ số chênh lệch bảo lưu <input type="number" name="baoLuu" min="0" step="0.01"></label>
+        <label>Hệ số phụ cấp khu vực
+          <select name="khuVuc">
+            <option value="0">Không hưởng · 0</option><option value="0.1">0,1</option><option value="0.2">0,2</option><option value="0.3">0,3</option>
+            <option value="0.4">0,4</option><option value="0.5">0,5</option><option value="0.7">0,7</option><option value="1">1,0</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Phụ cấp khu vực = lương cơ sở × hệ số (không tính vào căn cứ đóng bảo hiểm).</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Bảo hiểm &amp; thuế</legend>
+      <div class="row">
+        <label>Vùng lương tối thiểu của đơn vị <select name="vung" id="vung"></select></label>
+        <label>Số người phụ thuộc hợp lệ <input type="number" name="npt" min="0" max="20" step="1"></label>
+      </div>
+      <p class="hint">Vùng dùng cho trần đóng BHTN (20 × lương tối thiểu vùng), khác lương cơ sở. Tỷ lệ người lao động đóng: BHXH 8% · BHYT 1,5% · BHTN 1%.</p>
+      <div class="row">
+        <label>Căn cứ bảo hiểm
+          <select name="bhMode">
+            <option value="auto">Tự tính từ các khoản lương</option>
+            <option value="manual">Nhập căn cứ đóng thực tế</option>
+          </select>
+        </label>
+        <label data-show="bhMode=manual">Căn cứ đóng trước giới hạn (đ) <input type="number" name="bhBase" min="0" step="1000"></label>
+      </div>
+      <div class="row">
+        <label>Cách tính thuế
+          <select name="taxMode">
+            <option value="progressive">Lũy tiến · cư trú, HĐ từ 3 tháng</option>
+            <option value="manual">Nhập số thuế thực tế</option>
+          </select>
+        </label>
+        <label data-show="taxMode=manual">Số thuế TNCN (đ) <input type="number" name="taxManual" min="0" step="1000"></label>
+        <label>Giảm trừ hợp lệ khác (đ) <input type="number" name="gtKhac" min="0" step="1000"></label>
+      </div>
+      <fieldset class="checks">
+        <legend>Không tính vào thu nhập chịu thuế (đúng chế độ)</legend>
+        <label class="check"><input type="checkbox" name="exempt.uuDai"> Phụ cấp ưu đãi nghề</label>
+        <label class="check"><input type="checkbox" name="exempt.thamNien"> Phụ cấp thâm niên nhà giáo</label>
+        <label class="check"><input type="checkbox" name="exempt.khuVuc"> Phụ cấp khu vực</label>
+      </fieldset>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. Khoản bổ sung &amp; làm tròn</legend>
+      <div class="row">
+        <label>Thu nhập bổ sung chịu thuế (đ) <input type="number" name="tnChiuThue" min="0" step="1000"></label>
+        <label>Thu nhập bổ sung không chịu thuế (đ) <input type="number" name="tnKhongChiuThue" min="0" step="1000"></label>
+        <label>Khấu trừ khác (đ) <input type="number" name="khauTruKhac" min="0" step="1000" aria-describedby="ktHint"></label>
+      </div>
+      <p class="hint" id="ktHint">Khấu trừ khác: đoàn phí, tạm ứng… Bổ sung chịu thuế: tăng giờ, thưởng; không chịu thuế: khoản đúng chế độ được miễn.</p>
+      <div class="row">
+        <label>Làm tròn từng khoản
+          <select name="rounding">
+            <option value="nearest">Gần nhất · từ 0,5 làm lên</option>
+            <option value="down">Làm xuống</option>
+            <option value="up">Làm lên</option>
+          </select>
+        </label>
+        <label>Đến đơn vị
+          <select name="roundUnit"><option value="1">1 đ</option><option value="10">10 đ</option><option value="100">100 đ</option><option value="1000">1.000 đ</option></select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. Lưu &amp; kịch bản</legend>
+      <div class="row">
+        <label class="wide">Tên kịch bản <input type="text" id="scName" maxlength="60" placeholder="VD: Tháng 12/2026 – hạng III bậc 7"></label>
+        <button type="button" class="btn" id="btnSave">Lưu trên thiết bị</button>
+      </div>
+      <div class="row">
+        <label class="wide">Bản đã lưu <select id="savedList"></select></label>
+        <button type="button" class="btn ghost" id="btnOpen">Mở bản đã lưu</button>
+        <button type="button" class="btn danger" id="btnDelete">Xóa bản đã lưu</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn ghost" id="btnExport">Xuất kịch bản (.json)</button>
+        <label class="btn ghost file">Nhập kịch bản <input type="file" id="fileImport" accept=".json,application/json"></label>
+        <button type="button" class="btn ghost" id="btnReset">Về mặc định</button>
+      </div>
+      <details class="mini">
+        <summary>Sao chép / dán kịch bản dạng văn bản</summary>
+        <label>Nội dung kịch bản (JSON) <textarea id="scText" rows="5" spellcheck="false"></textarea></label>
+        <div class="row">
+          <button type="button" class="btn ghost" id="btnCopy">Sao chép kịch bản hiện tại</button>
+          <button type="button" class="btn ghost" id="btnPaste">Nạp từ ô văn bản</button>
+        </div>
+      </details>
+      <p class="hint" id="saveMsg" role="status" aria-live="polite"></p>
+    </fieldset>
+  </form>
+
+  <aside class="result" aria-labelledby="resTitle">
+    <div class="result-head">
+      <h2 id="resTitle">Kết quả</h2>
+      <span class="row-btns"><button type="button" class="btn ghost" id="btnSample">Nạp mẫu đối chiếu</button><button type="button" class="btn" id="btnPrint">In kết quả</button></span>
+    </div>
+    <div class="net" role="status" aria-live="polite">
+      <span>Thực nhận</span>
+      <strong id="netValue">—</strong>
+      <small id="netSub"></small>
+    </div>
+    <ul class="kpis" id="kpis"></ul>
+    <div id="warnings" role="alert"></div>
+    <div class="table-wrap"><table class="lines" id="linesTable"></table></div>
+    <p class="hint">Bấm vào từng dòng để xem công thức. Kết quả mang tính tham khảo, đối chiếu bảng lương của đơn vị.</p>
+  </aside>
+</section>
+
+<!-- ============ GIẢI MÃ ============ -->
+<section id="panel-decode" role="tabpanel" aria-labelledby="tab-decode" hidden>
+  <div class="card">
+    <h2>Giải mã tiền lương</h2>
+    <p>Nhập số tiền đã nhận; công cụ thử các tổ hợp <b>bảng × bậc × mức ưu đãi × thâm niên</b> (và vượt khung nếu chọn), giữ nguyên chức vụ, khu vực, bảo lưu, người phụ thuộc, khoản bổ sung ở tab Tính lương. Kết quả xếp theo sai lệch; khớp số học <b>chưa xác thực bảng lương</b> — nhiều tổ hợp có thể cùng khớp.</p>
+    <div class="row">
+      <label>Số tiền (đ) <input type="number" id="dcTarget" min="0" step="1" inputmode="numeric"></label>
+      <label>So với
+        <select id="dcField"><option value="thucNhan">Thực nhận</option><option value="tongThuNhap">Tổng thu nhập</option></select>
+      </label>
+      <label>Chênh lệch cho phép (đ) <input type="number" id="dcTol" min="0" step="1" value="0" aria-describedby="dcTolHint"></label>
+    </div>
+    <p class="hint" id="dcTolHint">0 = khớp tuyệt đối. Kết quả ngoài ngưỡng hiện riêng ở mục “gần nhất”.</p>
+    <div class="row">
+      <label>Thâm niên tối thiểu (%) <input type="number" id="dcTnMin" min="0" max="45" value="0"></label>
+      <label>Thâm niên tối đa (%) <input type="number" id="dcTnMax" min="0" max="45" value="40"></label>
+      <label>Hệ số lương đã biết (không bắt buộc) <input type="number" id="dcHeSo" min="0" step="0.01" placeholder="VD: 4,68"></label>
+      <label>Giới hạn vượt khung (%) <input type="number" id="dcVkMax" min="5" max="30" value="15"></label>
+    </div>
+    <fieldset class="checks">
+      <legend>Phạm vi tìm</legend>
+      <label class="check"><input type="checkbox" id="dcAllScales"> Tìm cả 4 bảng (A0, A1, A2.2, A2.1)</label>
+      <label class="check"><input type="checkbox" id="dcContexts" checked> Chưa biết nhóm ưu đãi: thử các mức của cấp học</label>
+      <label class="check"><input type="checkbox" id="dcKeepTn"> Đã biết thâm niên: giữ tỷ lệ ở tab Tính lương</label>
+      <label class="check"><input type="checkbox" id="dcKeepBac"> Đã biết bảng và bậc: giữ bảng, bậc hiện tại</label>
+      <label class="check"><input type="checkbox" id="dcBeyond"> Tìm cả vượt khung (chỉ bậc cuối)</label>
+    </fieldset>
+    <details class="mini">
+      <summary>Thử mẫu đối chiếu 17.499.556 đ có phụ cấp khu vực</summary>
+      <p class="hint">Mẫu giả định: THPT, hệ số 4,68, tổ phó chuyên môn 0,15, ưu đãi 40%, khu vực 0,1, lương cơ sở tháng 12/2026; thử thâm niên 13–14%.</p>
+      <button type="button" class="btn ghost" id="dcSample">Nạp thông số mẫu khu vực</button>
+    </details>
+    <div class="row"><button type="button" class="btn" id="btnDecode">Tìm tổ hợp phù hợp</button></div>
+    <p id="dcMsg" role="status" aria-live="polite" class="hint"></p>
+    <div class="table-wrap"><table id="dcTable" class="grid"></table></div>
+    <details class="mini" id="dcNearWrap" hidden><summary>Kết quả gần nhất ngoài ngưỡng</summary><div class="table-wrap"><table id="dcNear" class="grid"></table></div></details>
+  </div>
+</section>
+
+<!-- ============ SO SÁNH ============ -->
+<section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+  <div class="card">
+    <h2>So sánh kịch bản</h2>
+    <p>Cột đầu là kịch bản đang nhập. Chọn tối đa 3 bản đã lưu để đặt cạnh nhau; cột “Chênh” tính so với kịch bản đang nhập.</p>
+    <fieldset class="checks" id="cmpChoices"><legend>Bản đã lưu</legend></fieldset>
+    <label class="check"><input type="checkbox" id="cmpRaise"> Thêm cột mẫu: kịch bản đang nhập nâng 1 bậc</label>
+    <div class="table-wrap"><table id="cmpTable" class="grid"></table></div>
+  </div>
+</section>
+
+<!-- ============ DỰ BÁO ============ -->
+<section id="panel-forecast" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+  <div class="card">
+    <h2>Dự báo thu nhập</h2>
+    <p>Giữ nguyên thông số chính sách của tháng xuất phát (lương cơ sở, tham chiếu, trần BHTN, giảm trừ, biểu thuế), không dự đoán chính sách mới. Mốc tăng chỉ là dự kiến nếu tiếp tục đủ điều kiện; không xử lý nâng bậc trước hạn hay chuyển hạng.</p>
+    <div class="row">
+      <label>Tháng nâng bậc / vượt khung tiếp theo <input type="month" id="fcRaise" aria-describedby="fcRaiseHint"></label>
+      <label>Tháng tăng thâm niên tiếp theo <input type="month" id="fcSenior" aria-describedby="fcSeniorHint"></label>
+      <label>Số tháng dự báo
+        <select id="fcMonths"><option value="12">12 tháng</option><option value="24">24 tháng</option><option value="36" selected>36 tháng</option><option value="60">60 tháng</option></select>
+      </label>
+    </div>
+    <p class="hint"><span id="fcRaiseHint">Để trống nếu chưa xác định; sau đó cứ 36 tháng nâng 1 bậc, ở bậc cuối đủ 36 tháng thì vượt khung 5% rồi +1%/năm.</span> <span id="fcSeniorHint">Đang 0%: nhập mốc đủ 60 tháng hợp lệ để hưởng 5%.</span></p>
+    <label class="check"><input type="checkbox" id="fcBeyond" checked> Giả định đủ điều kiện vượt khung khi ở bậc cuối</label>
+    <p class="hint" id="fcStart"></p>
+    <ul class="kpis" id="fcKpis"></ul>
+    <figure class="chart" id="fcChart" aria-label="Biểu đồ thực nhận theo tháng"></figure>
+    <div class="row">
+      <button type="button" class="btn ghost" id="fcCsv">Tải bảng CSV</button>
+      <button type="button" class="btn ghost" id="fcCopy">Sao chép CSV</button>
+    </div>
+    <p class="hint" id="fcMsg" role="status" aria-live="polite"></p>
+    <div class="table-wrap"><table id="fcTable" class="grid"></table></div>
+  </div>
+</section>
+
+<!-- ============ VĂN BẢN & NGUỒN ============ -->
+<section id="panel-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+  <div class="card prose">
+    <h2>Văn bản &amp; nguồn chính thức</h2>
+    <p class="hint">Ngày hiệu lực có thể khác ngày áp dụng mức hưởng. Dự thảo tách riêng, không đưa vào công thức. Thư viện không tự cập nhật và không bao quát chính sách địa phương.</p>
+    <div class="row">
+      <label class="wide">Tìm văn bản <input type="search" id="docSearch" placeholder="Số hiệu, tên, chủ đề… VD: 182, thâm niên, BHTN"></label>
+      <label>Trạng thái
+        <select id="docFilter">
+          <option value="all">Tất cả trạng thái</option><option value="current">Có hiệu lực / đã sửa đổi</option>
+          <option value="future">Sắp có hiệu lực</option><option value="expired">Hết hiệu lực</option>
+          <option value="draft">Dự thảo</option><option value="guidance">Hợp nhất / giải đáp</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint" id="docCount" role="status" aria-live="polite"></p>
+    <div id="docList" class="docs"></div>
+
+    <h3 id="quick">Dùng nhanh</h3>
+    <ol>
+      <li>Chọn đúng tháng, bảng/hạng, bậc và cấp học theo quyết định.</li>
+      <li>Đối chiếu phụ cấp, bảo hiểm, người phụ thuộc và khoản phát sinh.</li>
+      <li>Xem công thức từng dòng, in hoặc xuất kịch bản để lưu riêng.</li>
+      <li>Giải mã chỉ tìm khả năng trong tập đã chọn, không xác nhận bảng lương.</li>
+      <li>Dự báo giữ chính sách hiện tại và giả định tiếp tục đủ điều kiện.</li>
+    </ol>
+    <h3>Dữ liệu cá nhân</h3>
+    <p>Không đăng nhập, không gọi máy chủ. Số liệu chỉ nằm trong bộ nhớ trang; chỉ khi bấm “Lưu trên thiết bị” mới ghi vào trình duyệt này (localStorage). Xóa bản đã lưu bất cứ lúc nào.</p>
+    <h3 id="limits">Giới hạn</h3>
+    <ul>
+      <li>Dành cho giáo viên công lập hưởng lương Nhà nước, làm việc đủ tháng. Chưa tính tập sự, nghỉ thai sản/ốm, nghỉ không lương, tháng lẻ, truy lĩnh.</li>
+      <li>Không tự xác định bổ nhiệm/chuyển hạng, chuyển xếp theo NĐ 232/2026 và TT 93/2026; dùng bảng hoặc hệ số ghi trên quyết định.</li>
+      <li>Không tự tra địa bàn khu vực/ưu đãi từ tên xã sau sắp xếp; chưa tính thu hút, công tác lâu năm vùng khó khăn, trách nhiệm, dạy thêm giờ, thưởng — nhập vào khoản bổ sung.</li>
+      <li>Thuế chưa hỗ trợ không cư trú, HĐ dưới 3 tháng, nhiều nơi trả lương, quyết toán năm. Bảo hiểm chưa xử lý nhiều hợp đồng hay nghỉ hưởng chế độ.</li>
+      <li>Làm tròn từng khoản theo lựa chọn; phần mềm chi lương của đơn vị có thể lệch vài đồng.</li>
+      <li>Kỳ đối chiếu đầy đủ: 01–12/2026. Tháng từ 2027 dùng thông số gần nhất (có cảnh báo).</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot">TMT-LƯƠNG · Trần Minh Thuận — SHARE + LEARN · Công cụ tham khảo, không thay thế bảng lương chính thức.</footer>
+<div id="printArea" class="print-only"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
