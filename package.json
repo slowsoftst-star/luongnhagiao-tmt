@@ -1,0 +1,11 @@
+{
+  "name": "tmt-luong-nha-giao",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TMT-LƯƠNG — tính lương nhà giáo công lập (SHARE + LEARN). Web tĩnh, không cần build.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "npx --yes serve ."
+  }
+}
